@@ -82,12 +82,16 @@ jobs:
 
     - name: "Update Draft Name"
       run: |
+        # Escape for a quoted YAML string, then for the sed replacement.
+        escape() { sed -e 's/["\\]/\\&/g' -e 's/[\\&|]/\\&/g'; }
+        name="$(git show -q --format='format:%aN' @ | escape)"
+        email="$(git show -q --format='format:%aE' @ | escape)"
         for i in draft-*; do
           if [ "$(head -1 "$i")" = "---" ]; then
             sed -i -e '2,/^---/{/^###/,/^###/d
               s|^docname: .*|docname: '"${i%.md}-latest"'|
-              s|^    fullname: Your Name Here|    fullname: "'"$(git show -q --format='format:%aN' @)"'"|
-              s|^    email: your\.email@example\.com|    email: "'"$(git show -q --format='format:%aE' @)"'"|
+              s|^    fullname: Your Name Here|    fullname: "'"$name"'"|
+              s|^    email: your\.email@example\.com|    email: "'"$email"'"|
             }' "$i"
           fi
           sed -i -e "s/draft-todo-yourname-protocol-latest/${i%.md}-latest/g" "$i"
