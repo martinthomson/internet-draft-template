@@ -12,7 +12,7 @@ jobs:
       skip: ${{ steps.pre.outputs.skip }}
     steps:
     - name: "Checkout"
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: "Precondition Check"
       id: pre
@@ -72,7 +72,7 @@ jobs:
       contents: write
     steps:
     - name: "Checkout"
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: "Git Config"
       run: |
