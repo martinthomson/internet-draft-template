@@ -24,10 +24,10 @@ jobs:
             echo
             echo "Rename draft-todo-yourname-protocol.md to start using this repository:"
             echo
-            echo "> https://github.com/${{github.repository}}/edit/main/draft-todo-yourname-protocol.md"
+            echo "> https://github.com/${{ github.repository }}/edit/${{ github.event.repository.default_branch }}/draft-todo-yourname-protocol.md"
             echo
             echo "Change the name of the file and its title."
-            echo "Commit the changes to the 'main' branch."
+            echo "Commit the changes to the '${{ github.event.repository.default_branch }}' branch."
             echo
             echo "------------------------------------------------------------"
           } >>"$GITHUB_STEP_SUMMARY"
@@ -39,13 +39,12 @@ jobs:
             echo
             echo "Delete .github/workflows/setup.yml to avoid running this action:"
             echo
-            echo "> https://github.com/${{github.repository}}/delete/main/.github/workflows/setup.yml"
+            echo "> https://github.com/${{ github.repository }}/delete/${{ github.event.repository.default_branch }}/.github/workflows/setup.yml"
             echo
             echo "------------------------------------------------------------"
           } >>"$GITHUB_STEP_SUMMARY"
           echo "skip=true" >>"$GITHUB_OUTPUT"
-        elif ! ls draft-* rfc* 2>/dev/null | grep -v draft-todo-yourname-protocol.md | \
-               grep -qvE -e '-([0-9][0-9]|latest)\.[a-z]+$'; then
+        elif ls draft-* 2>/dev/null | grep -qE -e '-([0-9][0-9]|latest)\.[a-z]+$'; then
           {
             echo "------------------------------------------------------------"
             echo "Setup stopped: the draft filename ends in a version."
@@ -53,12 +52,12 @@ jobs:
             echo "Rename the draft to remove the version (such as '-00' or '-latest') from its filename:"
             echo
             for i in draft-*[0-9][0-9].* draft-*latest.*; do
-              [ ! -f "$i" ] || echo "> https://github.com/${{github.repository}}/edit/main/$i"
+              [ -f "$i" ] && echo "> https://github.com/${{ github.repository }}/edit/${{ github.event.repository.default_branch }}/$i"
             done
             echo
             echo "------------------------------------------------------------"
           } >>"$GITHUB_STEP_SUMMARY"
-          echo "::error::Remove the version (such as '-00' or '-latest') from the draft filename."
+          echo "::error::Remove the version (such as '-00' or '-latest') from draft filenames."
           exit 1
         else
           echo "skip=false" >>"$GITHUB_OUTPUT"
@@ -152,6 +151,6 @@ jobs:
             echo
             echo "------------------------------------------------------------"
           } >>"$GITHUB_STEP_SUMMARY"
-          echo "::error::Could not push to 'main'. See the job summary for likely causes."
+          echo "::error::Could not push to '${{ github.event.repository.default_branch }}'. See the job summary for likely causes."
           exit 1
         fi
