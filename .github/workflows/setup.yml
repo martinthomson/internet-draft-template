@@ -16,7 +16,22 @@ jobs:
 
     - name: "Precondition Check"
       id: pre
+      env:
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
+        if [ "$DEFAULT_BRANCH" != "main" ]; then
+          {
+            echo "------------------------------------------------------------"
+            echo "The default branch is '$DEFAULT_BRANCH', but this template expects 'main'."
+            echo
+            echo "Change the default branch to 'main':"
+            echo
+            echo "> https://github.com/${{github.repository}}/settings"
+            echo
+            echo "------------------------------------------------------------"
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::warning::The default branch is '$DEFAULT_BRANCH'. Change it to 'main' in the repository settings."
+        fi
         if ! ls draft-* rfc* 2>/dev/null | grep -qv draft-todo-yourname-protocol.md; then
           {
             echo "------------------------------------------------------------"
