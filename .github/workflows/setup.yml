@@ -133,4 +133,25 @@ jobs:
 
     - name: "Push Changes"
       run: |
-        git push
+        if ! git push; then
+          {
+            echo "------------------------------------------------------------"
+            echo "Setup could not push its changes to the 'main' branch."
+            echo
+            echo "If you pushed another commit while setup was running, ignore this failure."
+            echo "The newer run of this workflow will complete setup."
+            echo
+            echo "Otherwise, a ruleset or branch protection rule might cover 'main'."
+            echo "Disable the rule, re-run this job, then enable the rule again:"
+            echo
+            echo "> https://github.com/${{github.repository}}/settings/rules"
+            echo
+            echo "> https://github.com/${{github.repository}}/settings/branches"
+            echo
+            echo "Rules can also be set by the organization that owns the repository."
+            echo
+            echo "------------------------------------------------------------"
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::error::Could not push to 'main'. See the job summary for likely causes."
+          exit 1
+        fi
