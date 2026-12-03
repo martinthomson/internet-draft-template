@@ -44,6 +44,22 @@ jobs:
             echo "------------------------------------------------------------"
           } >>"$GITHUB_STEP_SUMMARY"
           echo "skip=true" >>"$GITHUB_OUTPUT"
+        elif ! ls draft-* rfc* 2>/dev/null | grep -v draft-todo-yourname-protocol.md | \
+               grep -qvE -e '-([0-9][0-9]|latest)\.[a-z]+$'; then
+          {
+            echo "------------------------------------------------------------"
+            echo "Setup stopped: the draft filename ends in a version."
+            echo
+            echo "Rename the draft to remove the version (such as '-00' or '-latest') from its filename:"
+            echo
+            for i in draft-*[0-9][0-9].* draft-*latest.*; do
+              [ ! -f "$i" ] || echo "> https://github.com/${{github.repository}}/edit/main/$i"
+            done
+            echo
+            echo "------------------------------------------------------------"
+          } >>"$GITHUB_STEP_SUMMARY"
+          echo "::error::Remove the version (such as '-00' or '-latest') from the draft filename."
+          exit 1
         else
           echo "skip=false" >>"$GITHUB_OUTPUT"
         fi
